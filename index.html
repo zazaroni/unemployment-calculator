@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 실업급여 계산기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+  />
+  <style>
+    :root {
+      --bg: #f2f4f6;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafb;
+      --surface-hover: #f2f4f6;
+      --border: #e5e8eb;
+      --border-strong: #d1d6db;
+      --text-primary: #191f28;
+      --text-secondary: #4e5968;
+      --text-tertiary: #8b95a1;
+      --blue: #3182f6;
+      --blue-hover: #1b64da;
+      --blue-soft: #e8f3ff;
+      --blue-border: #c9e2ff;
+      --green: #00b488;
+      --green-soft: #e6f8f3;
+      --amber: #f59e0b;
+      --amber-soft: #fef6e7;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.04);
+      --shadow-focus: 0 0 0 3px rgba(49, 130, 246, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+        "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 32px 20px 64px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .year-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .year-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .header p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .reset-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Grid */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(229, 232, 235, 0.8);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .sticky-column {
+      position: sticky;
+      top: 24px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 22px;
+    }
+
+    /* Form Controls */
+    .field-group {
+      margin-bottom: 26px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .field-hint {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* Salary Input */
+    .salary-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0 16px;
+      height: 58px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .salary-input-wrap:focus-within {
+      background: var(--surface);
+      border-color: var(--blue);
+      box-shadow: var(--shadow-focus);
+    }
+
+    .salary-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+
+    .salary-input::placeholder {
+      color: #b0b8c1;
+      font-weight: 600;
+    }
+
+    .salary-unit {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .clear-input-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #d1d6db;
+      color: #ffffff;
+      cursor: pointer;
+      margin-left: 8px;
+      flex-shrink: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .clear-input-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .clear-input-btn:hover {
+      background: #8b95a1;
+    }
+
+    .salary-korean-helper {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      min-height: 20px;
+      padding-left: 2px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-chip {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .preset-chip.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg);
+      border-radius: 14px;
+    }
+
+    .segment-btn {
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .segment-btn.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Switch Row */
+    .switch-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .switch-card:hover {
+      background: #f2f4f6;
+    }
+
+    .switch-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .switch-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .switch-desc {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #d1d6db;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch[aria-checked="true"] {
+      background: var(--blue);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    /* Option Grid (Period & Work Hours) */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .option-grid-hours {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .choice-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .choice-btn-main {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .choice-btn.active .choice-btn-main {
+      color: var(--blue);
+    }
+
+    .choice-btn-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .choice-btn.active .choice-btn-sub {
+      color: #4b91f7;
+    }
+
+    .choice-btn.span-2 {
+      grid-column: span 2;
+    }
+
+    .hour-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hour-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .hour-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .hour-btn-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hour-btn.active .hour-btn-val {
+      color: var(--blue);
+    }
+
+    .hour-btn-tag {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .hour-btn.active .hour-btn-tag {
+      color: #4b91f7;
+    }
+
+    /* Result Hero Card */
+    .result-hero {
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+      border: 1px solid var(--blue-border);
+    }
+
+    .result-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .result-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .status-pill.cap {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .status-pill.floor {
+      background: var(--green-soft);
+      color: #008c6a;
+    }
+
+    .status-pill.normal {
+      background: var(--amber-soft);
+      color: #b45309;
+    }
+
+    .status-pill.empty {
+      background: var(--bg);
+      color: var(--text-tertiary);
+    }
+
+    .total-amount {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.18;
+      margin-bottom: 6px;
+    }
+
+    .total-amount .won {
+      font-size: 24px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .total-subtext {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .total-subtext strong {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* Key Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .metric-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    /* Range Gauge */
+    .gauge-box {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .gauge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .gauge-track-wrap {
+      position: relative;
+      padding: 6px 0 10px;
+    }
+
+    .gauge-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e8eb;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa 0%, #3182f6 100%);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-marker {
+      position: absolute;
+      top: 1px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3.5px solid var(--blue);
+      box-shadow: 0 2px 6px rgba(49, 130, 246, 0.35);
+      transform: translateX(-50%);
+      transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 6px;
+    }
+
+    .gauge-note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Breakdown List */
+    .breakdown-list {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .breakdown-key {
+      color: var(--text-secondary);
+    }
+
+    .breakdown-val {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .breakdown-val.highlight {
+      color: var(--blue);
+    }
+
+    /* Primary Action Button */
+    .copy-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: var(--radius-lg);
+      background: var(--blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--blue-hover);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Reference Table Card */
+    .table-card {
+      margin-top: 20px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .table-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .table-caption {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    .days-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .days-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      min-width: 480px;
+    }
+
+    .days-table th,
+    .days-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .days-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .days-table thead th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .days-table tbody th {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: left;
+      padding-left: 14px;
+      white-space: nowrap;
+    }
+
+    .days-table td {
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .days-table td:hover:not(.active-cell) {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .days-table td.active-cell {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1.5px var(--blue);
+    }
+
+    /* Info Grid */
+    .info-card {
+      margin-top: 16px;
+    }
+
+    .info-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-item {
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .info-item-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .disclaimer {
+      margin-top: 16px;
+      padding: 0 6px;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 31, 40, 0.94);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 840px) {
+      body {
+        padding: 20px 14px 52px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky-column {
+        position: static;
+      }
+
+      .card {
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+
+      .total-amount {
+        font-size: 34px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+      }
+
+      .metric-value-group {
+        text-align: right;
+      }
+
+      .option-grid-hours {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .info-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-title-group">
+        <span class="year-badge">
+          <span class="year-badge-dot" aria-hidden="true"></span>
+          2026년 고용보험 기준 적용
+        </span>
+        <h1>실업급여 계산기</h1>
+        <p>퇴직 전 급여와 가입기간만 입력하면 예상 수령액을 바로 알려드려요.</p>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn" aria-label="입력값 초기화">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        초기화
+      </button>
+    </header>
+
+    <main class="layout-grid">
+      <!-- Left: Inputs -->
+      <section class="card" aria-label="실업급여 계산 조건 입력">
+        <h2 class="section-title">내 조건 입력하기</h2>
+
+        <!-- 1. Average Monthly Salary -->
+        <div class="field-group">
+          <div class="field-header">
+            <label for="salaryInput" class="field-label">퇴직 전 3개월 평균 월급</label>
+            <span class="field-hint">세전 기준</span>
+          </div>
+          <div class="salary-input-wrap">
+            <input
+              id="salaryInput"
+              class="salary-input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="예: 3,200,000"
+              value="3,200,000"
+            />
+            <button
+              type="button"
+              id="clearSalaryBtn"
+              class="clear-input-btn visible"
+              aria-label="월급 입력 지우기"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <span class="salary-unit">원</span>
+          </div>
+          <div class="salary-korean-helper" id="salaryKorean">320만원</div>
+          <div class="preset-row" aria-label="월급 빠른 선택">
+            <button type="button" class="preset-chip" data-salary="2200000">220만</button>
+            <button type="button" class="preset-chip" data-salary="2800000">280만</button>
+            <button type="button" class="preset-chip active" data-salary="3200000">320만</button>
+            <button type="button" class="preset-chip" data-salary="3500000">350만</button>
+            <button type="button" class="preset-chip" data-salary="4500000">450만</button>
+          </div>
+        </div>
+
+        <!-- 2. Age & Disability -->
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">퇴직 당시 만 나이</span>
+            <span class="field-hint">50세 기준 구분</span>
+          </div>
+          <div class="segmented" role="group" aria-label="만 나이 구간 선택">
+            <button type="button" class="segment-btn active" data-age="under50" aria-pressed="true">
+              만 50세 미만
+            </button>
+            <button type="button" class="segment-btn" data-age="over50" aria-pressed="false">
+              만 50세 이상
+            </button>
+          </div>
+          <div class="switch-card" id="disabilityRow">
+            <div class="switch-text">
+              <span class="switch-title">장애인 등록 여부</span>
+              <span class="switch-desc">장애인은 연령과 관계없이 만 50세 이상 기준 적용</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="장애인 등록 여부"
+              class="toggle-switch"
+              id="disabilitySwitch"
+            ></button>
+          </div>
+        </div>
+
+        <!-- 3. Employment Insurance Period -->
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">고용보험 총 가입기간</span>
+            <span class="field-hint">피보험기간</span>
+          </div>
+          <div class="option-grid" role="group" aria-label="고용보험 가입기간 선택">
+            <button type="button" class="choice-btn" data-period="0">
+              <span class="choice-btn-main">1년 미만</span>
+              <span class="choice-btn-sub">180일 이상 ~ 1년 미만</span>
+            </button>
+            <button type="button" class="choice-btn active" data-period="1">
+              <span class="choice-btn-main">1년 ~ 3년 미만</span>
+              <span class="choice-btn-sub">12개월 ~ 35개월</span>
+            </button>
+            <button type="button" class="choice-btn" data-period="2">
+              <span class="choice-btn-main">3년 ~ 5년 미만</span>
+              <span class="choice-btn-sub">36개월 ~ 59개월</span>
+            </button>
+            <button type="button" class="choice-btn" data-period="3">
+              <span class="choice-btn-main">5년 ~ 10년 미만</span>
+              <span class="choice-btn-sub">60개월 ~ 119개월</span>
+            </button>
+            <button type="button" class="choice-btn span-2" data-period="4">
+              <span class="choice-btn-main">10년 이상</span>
+              <span class="choice-btn-sub">120개월 이상 장기 가입자</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Daily Working Hours -->
+        <div class="field-group">
+          <div class="field-header">
+            <span class="field-label">1일 소정근로시간</span>
+            <span class="field-hint">하한액 산정 기준</span>
+          </div>
+          <div class="option-grid-hours" role="group" aria-label="1일 소정근로시간 선택">
+            <button type="button" class="hour-btn active" data-hours="8">
+              <span class="hour-btn-val">8시간</span>
+              <span class="hour-btn-tag">주 40시간</span>
+            </button>
+            <button type="button" class="hour-btn" data-hours="7">
+              <span class="hour-btn-val">7시간</span>
+              <span class="hour-btn-tag">주 35시간</span>
+            </button>
+            <button type="button" class="hour-btn" data-hours="6">
+              <span class="hour-btn-val">6시간</span>
+              <span class="hour-btn-tag">주 30시간</span>
+            </button>
+            <button type="button" class="hour-btn" data-hours="5">
+              <span class="hour-btn-val">5시간</span>
+              <span class="hour-btn-tag">주 25시간</span>
+            </button>
+            <button type="button" class="hour-btn" data-hours="4">
+              <span class="hour-btn-val">4시간 이하</span>
+              <span class="hour-btn-tag">단시간</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Live Result -->
+      <div class="sticky-column">
+        <section class="card result-hero" aria-label="예상 실업급여 계산 결과" aria-live="polite">
+          <div class="result-top-row">
+            <span class="result-label">총 예상 수령액</span>
+            <span class="status-pill floor" id="statusPill">하한액 적용</span>
+          </div>
+
+          <div class="total-amount" id="totalAmount">
+            9,907,200<span class="won">원</span>
+          </div>
+          <p class="total-subtext" id="totalSubtext">
+            하루 <strong>66,048원</strong>씩 총 <strong>150일</strong>(약 5개월) 동안 받을 수 있어요.
+          </p>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">1일 구직급여액</span>
+              <div class="metric-value-group">
+                <div class="metric-value" id="dailyBenefitVal">66,048원</div>
+                <div class="metric-sub" id="dailyBenefitSub">최저 보장액</div>
+              </div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">소정급여일수</span>
+              <div class="metric-value-group">
+                <div class="metric-value" id="benefitDaysVal">150일</div>
+                <div class="metric-sub" id="benefitMonthsSub">약 5개월</div>
+              </div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">월 예상 수령액</span>
+              <div class="metric-value-group">
+                <div class="metric-value" id="monthlyBenefitVal">1,981,440원</div>
+                <div class="metric-sub">30일 기준</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upper/Lower Bound Gauge -->
+          <div class="gauge-box">
+            <div class="gauge-header">
+              <span>2026년 1일 상·하한액 구간</span>
+              <span id="rawSixtyLabel">평균임금 60%: 64,000원</span>
+            </div>
+            <div class="gauge-track-wrap">
+              <div class="gauge-track">
+                <div class="gauge-fill" id="gaugeFill" style="width: 0%;"></div>
+              </div>
+              <div class="gauge-marker" id="gaugeMarker" style="left: 0%;"></div>
+            </div>
+            <div class="gauge-labels">
+              <span id="lowerBoundLabel">하한 66,048원</span>
+              <span>상한 68,100원</span>
+            </div>
+            <p class="gauge-note" id="gaugeNote">
+              계산된 금액이 하한액보다 낮아 2026년 하한액(66,048원)으로 보장돼요.
+            </p>
+          </div>
+
+          <!-- Transparent Calculation Breakdown -->
+          <div class="breakdown-list">
+            <div class="breakdown-row">
+              <span class="breakdown-key">1일 평균임금 (3개월 90일 기준)</span>
+              <span class="breakdown-val" id="bdDailyAvg">106,667원</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-key">평균임금의 60%</span>
+              <span class="breakdown-val" id="bdSixty">64,000원</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-key">적용된 1일 구직급여액</span>
+              <span class="breakdown-val highlight" id="bdAppliedDaily">66,048원</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-key">28일 단위 지급 시 (4주 기준)</span>
+              <span class="breakdown-val" id="bdCycle28">1,849,344원</span>
+            </div>
+          </div>
+
+          <button type="button" class="copy-btn" id="copyBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            계산 결과 복사하기
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <!-- Reference Table -->
+    <section class="card table-card" aria-label="소정급여일수 기준표">
+      <div class="table-header">
+        <h2 class="table-title">소정급여일수 기준표</h2>
+        <span class="table-caption">선택한 조건이 파란색으로 표시돼요</span>
+      </div>
+      <div class="days-table-wrap">
+        <table class="days-table">
+          <thead>
+            <tr>
+              <th>연령 및 구분 / 가입기간</th>
+              <th>1년 미만</th>
+              <th>1년~3년</th>
+              <th>3년~5년</th>
+              <th>5년~10년</th>
+              <th>10년 이상</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row="under50">
+              <th>만 50세 미만</th>
+              <td data-cell="under50-0">120일</td>
+              <td data-cell="under50-1" class="active-cell">150일</td>
+              <td data-cell="under50-2">180일</td>
+              <td data-cell="under50-3">210일</td>
+              <td data-cell="under50-4">240일</td>
+            </tr>
+            <tr data-row="over50">
+              <th>만 50세 이상 및 장애인</th>
+              <td data-cell="over50-0">120일</td>
+              <td data-cell="over50-1">180일</td>
+              <td data-cell="over50-2">210일</td>
+              <td data-cell="over50-3">240일</td>
+              <td data-cell="over50-4">270일</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Key 2026 Guidelines -->
+    <section class="card info-card" aria-label="2026년 실업급여 주요 기준 안내">
+      <div class="table-header">
+        <h2 class="table-title">알아두면 좋은 2026년 기준</h2>
+      </div>
+      <ul class="info-list">
+        <li class="info-item">
+          <span class="info-item-title">2026년 1일 상·하한액</span>
+          <span class="info-item-desc">
+            최저시급 10,320원 반영으로 8시간 기준 하한액은 66,048원, 상한액은 68,100원이에요.
+          </span>
+        </li>
+        <li class="info-item">
+          <span class="info-item-title">기본 수급 자격</span>
+          <span class="info-item-desc">
+            이직 전 18개월 동안 피보험단위기간 180일 이상이며, 비자발적 퇴사(권고사직·계약만료 등)여야 해요.
+          </span>
+        </li>
+        <li class="info-item">
+          <span class="info-item-title">신청 기한 (수급기간)</span>
+          <span class="info-item-desc">
+            퇴직 다음 날부터 12개월 이내에 모두 수급해야 하므로, 퇴사 직후 지체 없이 신청하는 것이 좋아요.
+          </span>
+        </li>
+        <li class="info-item">
+          <span class="info-item-title">실제 수령액과의 차이</span>
+          <span class="info-item-desc">
+            퇴직 전 3개월 실제 달력 일수(89~92일), 상여금·연차수당 포함 여부에 따라 일부 차이가 날 수 있어요.
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <p class="disclaimer">
+      본 계산기는 2026년 고용보험법 기준을 바탕으로 한 모의 계산기입니다. 정확한 수급 자격 및 최종 지급액은 고용24(work24.go.kr) 또는 관할 고용센터에서 확인해 주세요.
+    </p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      // 2026 South Korea Employment Insurance Constants
+      const CONFIG_2026 = {
+        MIN_HOURLY_WAGE: 10320,
+        UPPER_DAILY_BOUND: 68100,
+        LOWER_RATE: 0.8,
+        BENEFIT_RATE: 0.6,
+        THREE_MONTH_DAYS: 90,
+        BENEFIT_DAYS_TABLE: {
+          under50: [120, 150, 180, 210, 240],
+          over50: [120, 180, 210, 240, 270],
+        },
+        PERIOD_LABELS: [
+          "1년 미만",
+          "1년 ~ 3년 미만",
+          "3년 ~ 5년 미만",
+          "5년 ~ 10년 미만",
+          "10년 이상",
+        ],
+      };
+
+      const DEFAULT_STATE = {
+        salary: 3200000,
+        ageGroup: "under50", // 'under50' | 'over50'
+        isDisabled: false,
+        periodIndex: 1, // 0..4
+        dailyHours: 8, // 4..8
+      };
+
+      let state = { ...DEFAULT_STATE };
+      let toastTimer = null;
+
+      // DOM elements
+      const el = {
+        salaryInput: document.getElementById("salaryInput"),
+        clearSalaryBtn: document.getElementById("clearSalaryBtn"),
+        salaryKorean: document.getElementById("salaryKorean"),
+        presetChips: document.querySelectorAll(".preset-chip"),
+        ageButtons: document.querySelectorAll(".segment-btn"),
+        disabilityRow: document.getElementById("disabilityRow"),
+        disabilitySwitch: document.getElementById("disabilitySwitch"),
+        periodButtons: document.querySelectorAll(".choice-btn"),
+        hourButtons: document.querySelectorAll(".hour-btn"),
+        resetBtn: document.getElementById("resetBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+
+        statusPill: document.getElementById("statusPill"),
+        totalAmount: document.getElementById("totalAmount"),
+        totalSubtext: document.getElementById("totalSubtext"),
+        dailyBenefitVal: document.getElementById("dailyBenefitVal"),
+        dailyBenefitSub: document.getElementById("dailyBenefitSub"),
+        benefitDaysVal: document.getElementById("benefitDaysVal"),
+        benefitMonthsSub: document.getElementById("benefitMonthsSub"),
+        monthlyBenefitVal: document.getElementById("monthlyBenefitVal"),
+
+        rawSixtyLabel: document.getElementById("rawSixtyLabel"),
+        gaugeFill: document.getElementById("gaugeFill"),
+        gaugeMarker: document.getElementById("gaugeMarker"),
+        lowerBoundLabel: document.getElementById("lowerBoundLabel"),
+        gaugeNote: document.getElementById("gaugeNote"),
+
+        bdDailyAvg: document.getElementById("bdDailyAvg"),
+        bdSixty: document.getElementById("bdSixty"),
+        bdAppliedDaily: document.getElementById("bdAppliedDaily"),
+        bdCycle28: document.getElementById("bdCycle28"),
+
+        tableCells: document.querySelectorAll(".days-table td[data-cell]"),
+        toast: document.getElementById("toast"),
+      };
+
+      function formatNumber(num) {
+        return Math.round(num).toLocaleString("ko-KR");
+      }
+
+      function formatKoreanCurrency(amount) {
+        if (!amount || amount <= 0) return "월급을 입력해 주세요";
+        const eok = Math.floor(amount / 100000000);
+        const man = Math.floor((amount % 100000000) / 10000);
+        const rest = amount % 10000;
+        const parts = [];
+        if (eok > 0) parts.push(`${formatNumber(eok)}억`);
+        if (man > 0) parts.push(`${formatNumber(man)}만`);
+        if (rest > 0) parts.push(`${formatNumber(rest)}`);
+        if (parts.length === 0) return "0원";
+        return `${parts.join(" ")}원`;
+      }
+
+      function calculate(s) {
+        const effectiveAgeKey = s.isDisabled || s.ageGroup === "over50" ? "over50" : "under50";
+        const benefitDays = CONFIG_2026.BENEFIT_DAYS_TABLE[effectiveAgeKey][s.periodIndex];
+        const lowerBound = Math.round(
+          CONFIG_2026.MIN_HOURLY_WAGE * CONFIG_2026.LOWER_RATE * s.dailyHours
+        );
+        const upperBound = CONFIG_2026.UPPER_DAILY_BOUND;
+
+        if (!s.salary || s.salary <= 0) {
+          return {
+            hasSalary: false,
+            effectiveAgeKey,
+            benefitDays,
+            lowerBound,
+            upperBound,
+            dailyAvg: 0,
+            rawSixty: 0,
+            appliedDaily: 0,
+            totalBenefit: 0,
+            monthlyBenefit: 0,
+            cycle28Benefit: 0,
+            boundStatus: "empty",
+            gaugePercent: 0,
+          };
+        }
+
+        const dailyAvg = (s.salary * 3) / CONFIG_2026.THREE_MONTH_DAYS;
+        const rawSixty = Math.floor(
+          (s.salary * 3 * Math.round(CONFIG_2026.BENEFIT_RATE * 100)) /
+            (CONFIG_2026.THREE_MONTH_DAYS * 100)
+        );
+
+        let appliedDaily = rawSixty;
+        let boundStatus = "normal";
+
+        if (rawSixty < lowerBound) {
+          appliedDaily = lowerBound;
+          boundStatus = "floor";
+        } else if (rawSixty > upperBound) {
+          appliedDaily = upperBound;
+          boundStatus = "cap";
+        }
+
+        const totalBenefit = appliedDaily * benefitDays;
+        const monthlyBenefit = appliedDaily * 30;
+        const cycle28Benefit = appliedDaily * 28;
+
+        let gaugePercent = 0;
+        if (upperBound > lowerBound) {
+          gaugePercent = ((rawSixty - lowerBound) / (upperBound - lowerBound)) * 100;
+          gaugePercent = Math.max(0, Math.min(100, gaugePercent));
+        }
+
+        return {
+          hasSalary: true,
+          effectiveAgeKey,
+          benefitDays,
+          lowerBound,
+          upperBound,
+          dailyAvg,
+          rawSixty,
+          appliedDaily,
+          totalBenefit,
+          monthlyBenefit,
+          cycle28Benefit,
+          boundStatus,
+          gaugePercent,
+        };
+      }
+
+      function render() {
+        const res = calculate(state);
+
+        // Input helper & preset highlight
+        el.salaryKorean.textContent = formatKoreanCurrency(state.salary);
+        el.clearSalaryBtn.classList.toggle("visible", state.salary > 0);
+        el.presetChips.forEach((chip) => {
+          const val = Number(chip.dataset.salary);
+          chip.classList.toggle("active", val === state.salary);
+        });
+
+        // Age buttons
+        el.ageButtons.forEach((btn) => {
+          const active = btn.dataset.age === state.ageGroup;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+
+        // Disability switch
+        el.disabilitySwitch.setAttribute("aria-checked", String(state.isDisabled));
+
+        // Period buttons
+        el.periodButtons.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.period) === state.periodIndex);
+        });
+
+        // Hour buttons
+        el.hourButtons.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.hours) === state.dailyHours);
+        });
+
+        // Reference table highlight
+        const activeCellKey = `${res.effectiveAgeKey}-${state.periodIndex}`;
+        el.tableCells.forEach((td) => {
+          td.classList.toggle("active-cell", td.dataset.cell === activeCellKey);
+        });
+
+        // Lower bound label
+        el.lowerBoundLabel.textContent = `하한 ${formatNumber(res.lowerBound)}원`;
+
+        const monthsApprox = Math.round((res.benefitDays / 30) * 10) / 10;
+        const monthsText = Number.isInteger(monthsApprox)
+          ? `약 ${monthsApprox}개월`
+          : `약 ${monthsApprox.toFixed(1)}개월`;
+
+        if (!res.hasSalary) {
+          el.statusPill.className = "status-pill empty";
+          el.statusPill.textContent = "급여 입력 필요";
+          el.totalAmount.innerHTML = `0<span class="won">원</span>`;
+          el.totalSubtext.innerHTML = `퇴직 전 평균 월급을 입력하면 예상 수령액이 계산돼요.`;
+          el.dailyBenefitVal.textContent = "0원";
+          el.dailyBenefitSub.textContent = "-";
+          el.benefitDaysVal.textContent = `${res.benefitDays}일`;
+          el.benefitMonthsSub.textContent = monthsText;
+          el.monthlyBenefitVal.textContent = "0원";
+          el.rawSixtyLabel.textContent = "평균임금 60%: 0원";
+          el.gaugeFill.style.width = "0%";
+          el.gaugeMarker.style.left = "0%";
+          el.gaugeNote.textContent = `1일 소정근로시간 ${state.dailyHours}시간 기준 하한액은 ${formatNumber(res.lowerBound)}원, 상한액은 ${formatNumber(res.upperBound)}원이에요.`;
+          el.bdDailyAvg.textContent = "0원";
+          el.bdSixty.textContent = "0원";
+          el.bdAppliedDaily.textContent = "0원";
+          el.bdCycle28.textContent = "0원";
+          return;
+        }
+
+        // Status pill & explanations
+        if (res.boundStatus === "floor") {
+          el.statusPill.className = "status-pill floor";
+          el.statusPill.textContent = "하한액 적용";
+          el.dailyBenefitSub.textContent = "최저 보장액";
+          el.gaugeNote.textContent = `평균임금의 60%(${formatNumber(res.rawSixty)}원)가 하한액보다 낮아 2026년 하한액(${formatNumber(res.lowerBound)}원)으로 보장돼요.`;
+        } else if (res.boundStatus === "cap") {
+          el.statusPill.className = "status-pill cap";
+          el.statusPill.textContent = "상한액 적용";
+          el.dailyBenefitSub.textContent = "최대 한도액";
+          el.gaugeNote.textContent = `평균임금의 60%(${formatNumber(res.rawSixty)}원)가 상한액을 초과해 2026년 상한액(${formatNumber(res.upperBound)}원)이 적용돼요.`;
+        } else {
+          el.statusPill.className = "status-pill normal";
+          el.statusPill.textContent = "평균임금 60% 적용";
+          el.dailyBenefitSub.textContent = "상·하한 구간 내";
+          el.gaugeNote.textContent = `퇴직 전 평균임금의 60%(${formatNumber(res.rawSixty)}원)가 상·하한 구간 내에 있어 그대로 적용돼요.`;
+        }
+
+        el.totalAmount.innerHTML = `${formatNumber(res.totalBenefit)}<span class="won">원</span>`;
+        el.totalSubtext.innerHTML = `하루 <strong>${formatNumber(res.appliedDaily)}원</strong>씩 총 <strong>${res.benefitDays}일</strong>(${monthsText}) 동안 받을 수 있어요.`;
+
+        el.dailyBenefitVal.textContent = `${formatNumber(res.appliedDaily)}원`;
+        el.benefitDaysVal.textContent = `${res.benefitDays}일`;
+        el.benefitMonthsSub.textContent = monthsText;
+        el.monthlyBenefitVal.textContent = `${formatNumber(res.monthlyBenefit)}원`;
+
+        el.rawSixtyLabel.textContent = `평균임금 60%: ${formatNumber(res.rawSixty)}원`;
+        el.gaugeFill.style.width = `${res.gaugePercent}%`;
+        el.gaugeMarker.style.left = `${res.gaugePercent}%`;
+
+        el.bdDailyAvg.textContent = `${formatNumber(res.dailyAvg)}원`;
+        el.bdSixty.textContent = `${formatNumber(res.rawSixty)}원`;
+        el.bdAppliedDaily.textContent = `${formatNumber(res.appliedDaily)}원`;
+        el.bdCycle28.textContent = `${formatNumber(res.cycle28Benefit)}원`;
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function setSalary(num) {
+        const clamped = Math.max(0, Math.min(999999999, Math.floor(num)));
+        state.salary = clamped;
+        el.salaryInput.value = clamped > 0 ? formatNumber(clamped) : "";
+        render();
+      }
+
+      // Event listeners
+      el.salaryInput.addEventListener("input", (e) => {
+        const digits = e.target.value.replace(/[^0-9]/g, "");
+        if (!digits) {
+          state.salary = 0;
+          e.target.value = "";
+          render();
+          return;
+        }
+        const num = Math.min(999999999, parseInt(digits, 10));
+        state.salary = num;
+        e.target.value = formatNumber(num);
+        render();
+      });
+
+      el.clearSalaryBtn.addEventListener("click", () => {
+        setSalary(0);
+        el.salaryInput.focus();
+      });
+
+      el.presetChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          setSalary(Number(chip.dataset.salary));
+        });
+      });
+
+      el.ageButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ageGroup = btn.dataset.age;
+          render();
+        });
+      });
+
+      el.disabilityRow.addEventListener("click", () => {
+        state.isDisabled = !state.isDisabled;
+        render();
+      });
+
+      el.periodButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.periodIndex = Number(btn.dataset.period);
+          render();
+        });
+      });
+
+      el.hourButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dailyHours = Number(btn.dataset.hours);
+          render();
+        });
+      });
+
+      el.tableCells.forEach((td) => {
+        td.addEventListener("click", () => {
+          const [rowKey, periodIdx] = td.dataset.cell.split("-");
+          if (rowKey === "under50") {
+            state.ageGroup = "under50";
+            state.isDisabled = false;
+          } else {
+            state.ageGroup = "over50";
+          }
+          state.periodIndex = Number(periodIdx);
+          render();
+        });
+      });
+
+      el.resetBtn.addEventListener("click", () => {
+        state = { ...DEFAULT_STATE };
+        el.salaryInput.value = formatNumber(state.salary);
+        render();
+        showToast("입력값을 기본값으로 초기화했어요.");
+      });
+
+      el.copyBtn.addEventListener("click", async () => {
+        const res = calculate(state);
+        if (!res.hasSalary) {
+          showToast("먼저 퇴직 전 평균 월급을 입력해 주세요.");
+          el.salaryInput.focus();
+          return;
+        }
+
+        const ageText = state.isDisabled
+          ? "만 50세 이상/장애인 기준"
+          : state.ageGroup === "over50"
+          ? "만 50세 이상"
+          : "만 50세 미만";
+
+        const summary = [
+          "[2026년 실업급여 계산 결과]",
+          `- 퇴직 전 평균 월급(세전): ${formatNumber(state.salary)}원`,
+          `- 조건: ${ageText} / 가입기간 ${CONFIG_2026.PERIOD_LABELS[state.periodIndex]} / 1일 ${state.dailyHours}시간`,
+          `- 1일 구직급여액: ${formatNumber(res.appliedDaily)}원`,
+          `- 소정급여일수: ${res.benefitDays}일`,
+          `- 월 예상 수령액(30일): ${formatNumber(res.monthlyBenefit)}원`,
+          `- 총 예상 수령액: ${formatNumber(res.totalBenefit)}원`,
+        ].join("\n");
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(summary);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = summary;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("계산 결과를 클립보드에 복사했어요.");
+        } catch {
+          showToast("복사에 실패했어요. 다시 시도해 주세요.");
+        }
+      });
+
+      // Expose calculate for optional verification
+      window.__unemploymentCalc = { calculate, CONFIG_2026 };
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
